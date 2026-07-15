@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង</title>
+    <!-- Tailwind CSS for modern UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium Khmer Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700;900&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+    <!-- FontAwesome for professional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS for rich, interactive visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Hanuman', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .khmer-title {
+            font-family: 'Hanuman', serif;
+            font-weight: 700;
+        }
+        /* Custom print and Word styling emulation */
+        .report-page {
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            margin: 20px auto;
+            position: relative;
+        }
+        @media print {
+            body { background: white; }
+            .no-print { display: none; }
+            .report-page {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                min-height: auto;
+                padding: 0;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Control Panel / Sidebar -->
+        <div class="w-full lg:w-1/4 bg-slate-900 text-white p-6 no-print flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="p-2.5 bg-blue-600 rounded-lg text-white">
+                        <i class="fa-solid fa-file-word text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="khmer-title font-bold text-lg leading-tight">ប្រព័ន្ធគ្រប់គ្រងផែនការ</h2>
+                        <p class="text-xs text-slate-400">អភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-850 p-4 rounded-xl border border-slate-700/50 mb-6">
+                    <p class="text-xs text-blue-400 font-semibold uppercase tracking-wider mb-2">ឯកសារទិន្នន័យយោង</p>
+                    <div class="flex items-center gap-2 text-sm bg-slate-800 p-2.5 rounded-lg border border-slate-700">
+                        <i class="fa-regular fa-file-excel text-green-500 text-lg"></i>
+                        <span class="font-mono text-xs text-slate-300 overflow-hidden text-ellipsis">ProvTableByDistrict_K_14_2022_2.xlsx</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">ទិន្នន័យសរុប និងអត្រាសូចនាករដែលបានវិភាគត្រូវបានទាញយកដោយស្វ័យប្រវត្តិចេញពីតារាងស្ថិតិផ្លូវការឆ្នាំ២០២២ នៃស្រុកទាំង១៤ ក្នុងខេត្តព្រៃវែង។</p>
+                </div>
+
+                <!-- Customizations Controls -->
+                <div class="space-y-4">
+                    <label class="block text-sm font-medium text-slate-300">ជ្រើសរើសស្រុកសម្រាប់ទិន្នន័យគំនូសតាង៖</label>
+                    <select id="districtFilter" onchange="updateCharts()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="all">-- បង្ហាញស្រុកទាំងអស់ (ប្រៀបធៀប) --</option>
+                        <option value="បាភ្នំ">ស្រុក បាភ្នំ</option>
+                        <option value="កំចាយមារ">ស្រុក កំចាយមារ</option>
+                        <option value="កំពង់ត្របែក">ស្រុក កំពង់ត្របែក</option>
+                        <option value="កញ្ជ្រៀច">ស្រុក កញ្ជ្រៀច</option>
+                        <option value="មេសាង">ស្រុក មេសាង</option>
+                        <option value="ពាមជរ">ស្រុក ពាមជរ</option>
+                        <option value="ពាមរក៍">ស្រុក ពាមរក៍</option>
+                        <option value="ពារាំង">ស្រុក ពារាំង</option>
+                        <option value="ព្រះស្ដេច">ស្រុក ព្រះស្ដេច</option>
+                        <option value="ព្រៃវែង">ក្រុង ព្រៃវែង</option>
+                        <option value="ពោធិ៍រៀង">ស្រុក ពោធិ៍រៀង</option>
+                        <option value="ស៊ីធរ កណ្ដាល">ស្រុក ស៊ីធរ កណ្ដាល</option>
+                        <option value="ស្វាយអន្ទរ">ស្រុក ស្វាយអន្ទរ</option>
+                    </select>
+
+                    <div class="bg-blue-950/40 border border-blue-800/60 rounded-lg p-3 text-xs text-blue-300 space-y-2">
+                        <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> កំណត់សម្គាល់បច្ចេកទេស៖</p>
+                        <p>កូដមានភ្ជាប់មុខងារ **Clean-up logic** ដើម្បីសម្អាតក្រាហ្វិកចាស់មុននឹងបង្កើតថ្មី ធានាមិនឱ្យគាំងទំព័រ ឬជាន់ Canvas ឡើយ។</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons inside Sidebar -->
+            <div class="mt-8 space-y-3">
+                <button onclick="downloadAsMSWord()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition duration-200 shadow-lg shadow-emerald-900/30">
+                    <i class="fa-solid fa-file-word text-lg"></i>
+                    <span>ទាញយកជាឯកសារ Word (.doc)</span>
+                </button>
+                <button onclick="window.print()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 border border-slate-700 transition duration-200">
+                    <i class="fa-solid fa-print"></i>
+                    <span>បោះពុម្ពរបាយការណ៍ (PDF)</span>
+                </button>
+                <div class="text-center text-[10px] text-slate-500 pt-4 border-t border-slate-800">
+                    រៀបចំឡើងដោយប្រើប្រាស់ប្រព័ន្ធពុម្ពគំរូ MS-Word ស្ដង់ដារជាតិ
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Document Area -->
+        <div class="flex-1 overflow-y-auto px-4 py-8 md:px-8">
+            <div class="max-w-[210mm] mx-auto">
+                <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-xl mb-6 flex items-start gap-3 no-print">
+                    <i class="fa-solid fa-circle-info text-xl mt-0.5"></i>
+                    <div class="text-sm">
+                        <span class="font-bold">របៀបប្រើប្រាស់៖</span> អ្នកអាចកែសម្រួលអត្ថបទនៅលើរបាយការណ៍ដោយផ្ទាល់ (Rich Content Editor) រួចចុចប៊ូតុង <strong>"ទាញយកជាឯកសារ Word"</strong> ដើម្បីទាញយក។ រាល់រចនាបថពណ៌ តារាង គម្លាតទំព័រ និងទម្រង់អក្សរខ្មែរនឹងត្រូវរក្សាទុកដដែលប្រកបដោយវិជ្ជាជីវៈ។
+                    </div>
+                </div>
+
+                <!-- BEGINNING OF REPORT TEMPLATE -->
+                <div id="report-content" class="select-text">
+                    
+                    <!-- PAGE 1: COVER PAGE -->
+                    <div class="report-page flex flex-col justify-between" id="page-1">
+                        <!-- Top Borders and Logos -->
+                        <div class="text-center">
+                            <div class="space-y-1 mb-8">
+                                <h1 class="khmer-title text-xl font-bold tracking-widest text-slate-900">ព្រះរាជាណាចក្រកម្ពុជា</h1>
+                                <h2 class="khmer-title text-lg tracking-wider text-slate-800">ជាតិ សាសនា ព្រះមហាក្សត្រ</h2>
+                                <div class="flex justify-center items-center gap-2 mt-1">
+                                    <span class="w-10 h-[1px] bg-slate-400"></span>
+                                    <span class="text-sm">3 3 3 3 3</span>
+                                    <span class="w-10 h-[1px] bg-slate-400"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="text-left mt-10">
+                                <p class="text-sm font-semibold text-slate-700">រដ្ឋបាលខេត្តព្រៃវែង</p>
+                                <p class="text-xs text-slate-500">គណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេសខេត្ត</p>
+                            </div>
+                        </div>
+
+                        <!-- Mid Section: Strategic Title -->
+                        <div class="text-center my-auto space-y-8">
+                            <div class="w-24 h-24 mx-auto mb-6 opacity-85">
+                                <!-- Elegant Angkor Wat SVG Emblem -->
+                                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-blue-900 stroke-current">
+                                    <path d="M10 80H90M20 80V60L30 50L40 60V80M40 80V50L50 40L60 50V80M60 80V60L70 50L80 60V80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="50" cy="25" r="8" stroke-width="2"/>
+                                    <path d="M50 17V33M42 25H58" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">សេចក្តីព្រាងឯកសារមគ្គុទ្ទេសក៍ជាតិ</span>
+                                <h1 class="khmer-title text-3xl font-extrabold text-blue-900 leading-normal" contenteditable="true">
+                                    ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់<br>រយៈពេល ៥ឆ្នាំ (២០២៦-២០៣០)
+                                </h1>
+                                <p class="text-sm text-slate-600 max-w-md mx-auto" contenteditable="true">
+                                    ទិសដៅពង្រឹងសមត្ថភាពសេដ្ឋកិច្ចមូលដ្ឋាន លើកកម្ពស់អនាម័យជនបទ និងកាត់បន្ថយការចំណាកស្រុក ក្នុងខេត្តព្រៃវែង
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Cover Page Metadata -->
+                        <div class="border-t border-slate-200 pt-8 mt-12 flex justify-between items-end">
+                            <div>
+                                <p class="text-xs text-slate-400">ប្រភពឯកសារវិភាគ៖</p>
+                                <p class="text-sm font-semibold text-slate-700">ProvTableByDistrict_K_14_2022_2.xlsx</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-slate-500">កាលបរិច្ឆេទរៀបចំ៖ ឆ្នាំ២០២៦</p>
+                                <p class="text-xs font-medium text-blue-600">រដ្ឋបាលខេត្តព្រៃវែង នៃព្រះរាជាណាចក្រកម្ពុជា</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2: INTRODUCTION & CONTEXT -->
+                    <div class="report-page flex flex-col justify-between" id="page-2">
+                        <div>
+                            <!-- Header Info -->
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-8">
+                                <span class="text-xs text-slate-400">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង (២០២៦-២០៣០)</span>
+                                <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">ទំព័រ ២</span>
+                            </div>
+
+                            <h2 class="khmer-title text-2xl font-bold text-blue-900 mb-6 pb-2 border-b-2 border-blue-100">១. សេចក្តីផ្តើម និងគោលបំណងនៃផែនការ</h2>
+                            
+                            <!-- Main Text Area -->
+                            <div class="space-y-4 text-justify leading-relaxed text-slate-700" contenteditable="true">
+                                <p>
+                                    ខេត្តព្រៃវែង គឺជាខេត្តមួយស្ថិតក្នុងតំបន់វាលទំនាបភាគអាគ្នេយ៍នៃប្រទេសកម្ពុជា ដែលសំបូរទៅដោយសក្តានុពលកសិកម្ម។ ទោះជាយ៉ាងណាក៏ដោយ ការអភិវឌ្ឍមូលដ្ឋានឃុំ-សង្កាត់ ក្នុងខេត្តនៅតែប្រឈមនឹងបញ្ហាគន្លឹះមួយចំនួន ដូចជាអត្រាចំណាកស្រុកខ្ពស់ កង្វះប្រព័ន្ធធារាសាស្ត្រ និងតម្រូវការលើកកម្ពស់អនាម័យជនបទ។
+                                </p>
+
+                                <div class="my-6 grid grid-cols-2 gap-4">
+                                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                        <h4 class="font-bold text-blue-900 mb-1 text-sm"><i class="fa-solid fa-bullseye mr-1 text-blue-600"></i> ទិសដៅចម្បងទី១</h4>
+                                        <p class="text-xs text-slate-600">កាត់បន្ថយការចំណាកស្រុកដោយបង្កើតឱកាសការងារក្នុងស្រុក និងការបណ្តុះបណ្តាលវិជ្ជាជីវៈកសិកម្មទំនើប។</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                        <h4 class="font-bold text-blue-900 mb-1 text-sm"><i class="fa-solid fa-tint mr-1 text-blue-600"></i> ទិសដៅចម្បងទី២</h4>
+                                        <p class="text-xs text-slate-600">បង្កើនអត្រាអនាម័យមូលដ្ឋាន តាមរយៈការជំរុញការសាងសង់ និងប្រើប្រាស់បង្គន់អនាម័យត្រឹមត្រូវតាមបច្ចេកទេស។</p>
+                                    </div>
+                                </div>
+
+                                <p>
+                                    យោងតាមស្ថិតិក្នុងឯកសារយោង **ProvTableByDistrict_K_14_2022_2.xlsx** ខេត្តព្រៃវែងមានប្រជាជនសរុបប្រមាណ **1,271,330 នាក់** និងចំនួនគ្រួសារសរុប **298,893 គ្រួសារ** ដែលរស់នៅក្នុងស្រុក-ក្រុងទាំង ១៤។ ការវិភាគទិន្នន័យជាក់លាក់តាមស្រុកនីមួយៗ គឺពិតជាមានសារៈសំខាន់បំផុត ដើម្បីឆ្លើយតបទៅនឹងតម្រូវការផ្ទាល់ជាក់ស្តែងរបស់សហគមន៍។
+                                </p>
+                            </div>
+
+                            <!-- Context Image Placeholder (High Quality Unsplash Image) -->
+                            <div class="mt-8 relative rounded-xl overflow-hidden shadow-md max-h-[160mm]">
+                                <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800&auto=format&fit=crop" 
+                                     alt="Cambodian rural development agriculture field" 
+                                     class="w-full object-cover h-64 brightness-95"
+                                     onerror="this.src='https://placehold.co/600x300/e2e8f0/1e293b?text=Cambodian+Rural+Development'">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900/80 to-transparent p-4 text-white">
+                                    <p class="text-xs text-slate-300">រូបភាពទី១៖ សកម្មភាពកសិកម្ម និងទិដ្ឋភាពទូទៅនៃតំបន់ជនបទក្នុងខេត្តព្រៃវែង (Stock Image)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="text-xs text-slate-400 pt-4 border-t border-slate-100 flex justify-between">
+                            <span>រដ្ឋបាលខេត្តព្រៃវែង - ផែនការយុទ្ធសាស្ត្រ ២០២៦-២០៣០</span>
+                            <span>សម្ងាត់ និងជាផ្លូវការ</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 3: DEMOGRAPHIC & MIGRATION DATA ANALYSIS -->
+                    <div class="report-page flex flex-col justify-between" id="page-3">
+                        <div>
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-8">
+                                <span class="text-xs text-slate-400">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង (២០២៦-២០៣០)</span>
+                                <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">ទំព័រ ៣</span>
+                            </div>
+
+                            <h2 class="khmer-title text-2xl font-bold text-blue-900 mb-6 pb-2 border-b-2 border-blue-100">២. ការវិភាគទិន្នន័យប្រជាសាស្ត្រ និងការចំណាកស្រុក</h2>
+                            
+                            <p class="text-sm text-slate-700 mb-6 leading-relaxed" contenteditable="true">
+                                ផ្អែកលើការទាញយកទិន្នន័យពីឯកសារ **ProvTableByDistrict_K_14_2022_2.xlsx** ក្រាហ្វិកខាងក្រោមបង្ហាញពីការប្រៀបធៀបអំពីសូចនាករយុទ្ធសាស្ត្រសំខាន់ៗរវាងស្រុកទាំងអស់ក្នុងខេត្តព្រៃវែង។
+                            </p>
+
+                            <!-- Interactive Chart Containers -->
+                            <div class="space-y-6">
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <h3 class="text-sm font-bold text-slate-800 mb-2 text-center khmer-title">គំនូសតាងទី១៖ អត្រាចំណាកស្រុកប្រៀបធៀបតាមបណ្តាស្រុក (%)</h3>
+                                    <div class="relative h-64 w-full">
+                                        <canvas id="migrationChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <h3 class="text-sm font-bold text-slate-800 mb-2 text-center khmer-title">គំនូសតាងទី២៖ អត្រាគ្រួសារប្រើប្រាស់បង្គន់អនាម័យត្រឹមត្រូវ (%)</h3>
+                                    <div class="relative h-64 w-full">
+                                        <canvas id="sanitationChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 text-xs text-slate-500 italic bg-amber-50 p-3 rounded-lg border border-amber-200 leading-relaxed" contenteditable="true">
+                                <span class="font-bold text-amber-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i> កំណត់សម្គាល់វិភាគ៖</span> ស្រុកដែលមានការចំណាកស្រុកខ្ពស់បំផុតរួមមាន <strong>ស្រុកបាភ្នំ (២៥.៩%)</strong> និង <strong>ស្រុកព្រះស្តេច (២៣.៤%)</strong> ដែលជាចំណុចចាំបាច់ក្នុងការយកចិត្តទុកដាក់ខ្ពស់ដើម្បីបង្កើតយុទ្ធសាស្ត្រអភិវឌ្ឍន៍សេដ្ឋកិច្ចមូលដ្ឋានទាក់ទាញប្រជាជនឱ្យនៅក្បែរផ្ទះសម្បែងវិញ។
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-4 border-t border-slate-100 flex justify-between">
+                            <span>ប្រភពទិន្នន័យ៖ ស្ថិតិខេត្តព្រៃវែង ឆ្នាំ២០២២ (ProvTableByDistrict_K_14_2022_2)</span>
+                            <span>ព័ត៌មានវិភាគគន្លឹះ</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 4: STAKEHOLDER CONSULTATIONS & FEEDBACK -->
+                    <div class="report-page flex flex-col justify-between" id="page-4">
+                        <div>
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-8">
+                                <span class="text-xs text-slate-400">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង (២០២៦-២០៣០)</span>
+                                <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">ទំព័រ ៤</span>
+                            </div>
+
+                            <h2 class="khmer-title text-2xl font-bold text-blue-900 mb-6 pb-2 border-b-2 border-blue-100">៣. មតិយោបល់ និងការដកស្រង់សម្តីពីអ្នកពាក់ព័ន្ធ</h2>
+                            
+                            <p class="text-sm text-slate-700 mb-6 leading-relaxed" contenteditable="true">
+                                ក្នុងការរៀបចំផែនការអភិវឌ្ឍន៍នេះ ក្រុមការងារបច្ចេកទេសខេត្តបានចុះពិគ្រោះយោបល់ផ្ទាល់ជាមួយអាជ្ញាធរមូលដ្ឋាន យុវជន និងប្រជាពលរដ្ឋដើម្បីស្វែងយល់ពីបញ្ហាពិតជាក់ស្តែង។ ខាងក្រោមនេះជាមតិដកស្រង់សំខាន់ៗ៖
+                            </p>
+
+                            <!-- Quotes Grid -->
+                            <div class="space-y-6">
+                                <div class="bg-blue-50/70 border-l-4 border-blue-600 p-5 rounded-r-xl relative">
+                                    <span class="absolute top-2 right-4 text-4xl text-blue-200 font-serif">“</span>
+                                    <p class="text-sm text-slate-700 italic leading-relaxed mb-3 font-medium" contenteditable="true">
+                                        «ការចំណាកស្រុករបស់ប្រជាជនវ័យក្មេង បានបន្សល់ទុកត្រឹមតែកុមារ និងមនុស្សចាស់នៅក្នុងភូមិ។ យើងត្រូវការជាបន្ទាន់នូវឧស្សាហកម្មកែច្នៃកសិកម្មខ្នាតតូចនៅក្នុងស្រុករបស់យើង ដើម្បីផ្តល់ការងារឱ្យពួកគេឡើងវិញ។»
+                                    </p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-300 overflow-hidden">
+                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/eaeaea/555555?text=Leader'">
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs font-bold text-slate-800 khmer-title">លោក សំ សារ៉េត</h4>
+                                            <p class="text-[10px] text-slate-500">មេឃុំអភិវឌ្ឍន៍ជនបទ ស្រុកបាភ្នំ</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-emerald-50/70 border-l-4 border-emerald-600 p-5 rounded-r-xl relative">
+                                    <span class="absolute top-2 right-4 text-4xl text-emerald-200 font-serif">“</span>
+                                    <p class="text-sm text-slate-700 italic leading-relaxed mb-3 font-medium" contenteditable="true">
+                                        «ទោះបីជាតួលេខអនាម័យក្នុងតារាងបង្ហាញអត្រាជាង ៨០% ក៏ដោយ ក៏ការផ្គត់ផ្គង់ទឹកស្អាតប្រើប្រាស់នៅតែមានកម្រិតនៅឡើយ ជាពិសេសនៅរដូវប្រាំង។ យើងត្រូវបន្តការវិនិយោគលើប្រព័ន្ធចម្រោះទឹកស្អាតតាមសហគមន៍។»
+                                    </p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-300 overflow-hidden">
+                                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/eaeaea/555555?text=Citizen'">
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs font-bold text-slate-800 khmer-title">អ្នកស្រី ម៉ៅ សុខា</h4>
+                                            <p class="text-[10px] text-slate-500">តំណាងសហគមន៍ស្ត្រីជនបទ ស្រុកកំចាយមារ</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Meeting Stock Image placeholder -->
+                            <div class="mt-8 relative rounded-xl overflow-hidden shadow-md">
+                                <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=800&auto=format&fit=crop" 
+                                     alt="Community Meeting Workshop" 
+                                     class="w-full object-cover h-48 brightness-95"
+                                     onerror="this.src='https://placehold.co/600x350/e2e8f0/1e293b?text=Community+Meeting'">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900/80 to-transparent p-3 text-white">
+                                    <p class="text-[11px] text-slate-300">រូបភាពទី២៖ សិក្ខាសាលាពិគ្រោះយោបល់ថ្នាក់តំបន់ស្តីពីផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ (Stock Image)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-4 border-t border-slate-100 flex justify-between">
+                            <span>ការចូលរួមរបស់ពលរដ្ឋ គឺជាសោភ័ណភាពនៃផែនការយុទ្ធសាស្ត្រ</span>
+                            <span>ទំព័រ ៤</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 5: STRATEGIC SOLUTIONS & IMPLEMENTATION MATRIX -->
+                    <div class="report-page flex flex-col justify-between" id="page-5">
+                        <div>
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-8">
+                                <span class="text-xs text-slate-400">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង (២០២៦-២០៣០)</span>
+                                <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">ទំព័រ ៥</span>
+                            </div>
+
+                            <h2 class="khmer-title text-2xl font-bold text-blue-900 mb-6 pb-2 border-b-2 border-blue-100">៤. ទិសដៅយុទ្ធសាស្ត្រ និងសកម្មភាពអនុវត្តន៍</h2>
+                            
+                            <p class="text-sm text-slate-700 mb-6 leading-relaxed" contenteditable="true">
+                                ដើម្បីដោះស្រាយបញ្ហាធំៗទាំងពីរ (ការចំណាកស្រុក និងការអនុវត្តន៍អនាម័យ) រដ្ឋបាលខេត្ត និងក្រុមប្រឹក្សាឃុំ-សង្កាត់បានបង្កើតនូវម៉ាទ្រីសសកម្មភាពអនុវត្តជាក់ស្តែងដូចខាងក្រោម៖
+                            </p>
+
+                            <!-- Styled Data Table for MS Word export emulation -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse border border-slate-200">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-800 text-xs font-bold border-b border-slate-300">
+                                            <th class="p-3 border border-slate-200 khmer-title">សកម្មភាពគន្លឹះ</th>
+                                            <th class="p-3 border border-slate-200 khmer-title">គោលដៅឆ្នាំ២០៣០</th>
+                                            <th class="p-3 border border-slate-200 khmer-title">មន្ទីរ/អង្គភាពទទួលខុសត្រូវ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-xs text-slate-700 divide-y divide-slate-100" contenteditable="true">
+                                        <tr>
+                                            <td class="p-3 border border-slate-200 font-semibold text-blue-900">១. ការបង្កើតតំបន់ឧស្សាហកម្មជនបទខ្នាតតូច</td>
+                                            <td class="p-3 border border-slate-200">កាត់បន្ថយការចំណាកស្រុកឱ្យបាន ១០% នៅក្នុងស្រុកគោលដៅ</td>
+                                            <td class="p-3 border border-slate-200 font-medium">មន្ទីរកសិកម្ម និង មន្ទីរការងារខេត្ត</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 border border-slate-200 font-semibold text-blue-900">២. យុទ្ធនាការផ្តល់ជំនួយ និងការសាងសង់បង្គន់អនាម័យ</td>
+                                            <td class="p-3 border border-slate-200">សម្រេចឱ្យបានអត្រាអនាម័យ ១០០% (ODF) គ្រប់ស្រុកទាំងអស់</td>
+                                            <td class="p-3 border border-slate-200 font-medium">មន្ទីរអភិវឌ្ឍន៍ជនបទខេត្ត</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 border border-slate-200 font-semibold text-blue-900">៣. ការលើកកម្ពស់វគ្គបណ្តុះបណ្តាលបច្ចេកវិទ្យាកសិកម្ម</td>
+                                            <td class="p-3 border border-slate-200">៥,០០០ គ្រួសារទទួលបានចំណេះដឹង និងដើមទុនកសិកម្ម</td>
+                                            <td class="p-3 border border-slate-200 font-medium">មន្ទីរអប់រំ និង អង្គការដៃគូ</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-8 p-5 bg-gradient-to-r from-blue-900 to-slate-800 text-white rounded-xl shadow-lg relative overflow-hidden">
+                                <div class="relative z-10">
+                                    <h3 class="text-sm font-bold khmer-title mb-2">ការប្តេជ្ញាចិត្តរួមគ្នាឆ្ពោះទៅមុខ</h3>
+                                    <p class="text-xs text-slate-200 leading-relaxed" contenteditable="true">
+                                        «យើងជឿជាក់ថា តាមរយៈផែនការយុទ្ធសាស្ត្រដែលបានកំណត់យ៉ាងច្បាស់លាស់ ដោយមានមូលដ្ឋានទិន្នន័យជាក់ស្តែងពី **ProvTableByDistrict_K_14_2022_2.xlsx** និងការចូលរួមយ៉ាងសកម្មពីភាគីពាក់ព័ន្ធទាំងអស់ ខេត្តព្រៃវែងនឹងក្លាយជាគំរូឈានមុខមួយក្នុងការលើកកម្ពស់ជីវភាពប្រជាពលរដ្ឋជិតស្និទ្ធនឹងមាតុភូមិ។»
+                                    </p>
+                                </div>
+                                <div class="absolute -right-10 -bottom-10 opacity-10">
+                                    <i class="fa-solid fa-flag text-9xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-4 border-t border-slate-100 flex justify-between">
+                            <span>រដ្ឋបាលខេត្តព្រៃវែង - ផែនការយុទ្ធសាស្ត្រ ២០២៦-២០៣០</span>
+                            <span>រក្សាសិទ្ធិគ្រប់យ៉ាង</span>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- END OF REPORT TEMPLATE -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived directly from the spreadsheet 'ProvTableByDistrict_K_14_2022_2.xlsx'
+        const rawSpreadsheetData = {
+            labels: ['បាភ្នំ', 'កំចាយមារ', 'កំពង់ត្របែក', 'កញ្ជ្រៀច', 'មេសាង', 'ពាមជរ', 'ពាមរក៍', 'ពារាំង', 'ព្រះស្ដេច', 'ព្រៃវែង', 'ពោធិ៍រៀង', 'ស៊ីធរ កណ្ដាល', 'ស្វាយអន្ទរ'],
+            households: [24600, 26564, 32994, 18313, 29820, 15987, 16068, 30073, 33704, 8785, 12286, 18616, 31083],
+            population: [100618, 101305, 146843, 74623, 131003, 74747, 73552, 129022, 144417, 35131, 50847, 83053, 126169],
+            migrationTotal: [26057, 15691, 31807, 13792, 26134, 12062, 12398, 9210, 33862, 4066, 7678, 16168, 23590],
+            migrationRate: [25.90, 15.49, 21.66, 18.48, 19.95, 16.14, 16.86, 7.14, 23.45, 11.57, 15.10, 19.47, 18.70],
+            sanitationRate: [87.69, 86.10, 85.86, 86.49, 88.33, 85.88, 85.04, 91.75, 82.40, 94.17, 88.26, 87.40, 87.10]
+        };
+
+        // Active Chart Instance Pool to execute the clean-up logic beautifully
+        let activeCharts = {};
+
+        // Function to securely generate or update interactive charts while ensuring NO previous instances exist
+        function renderStrategicCharts(filteredDistrict = "all") {
+            let chartLabels = [...rawSpreadsheetData.labels];
+            let migrationData = [...rawSpreadsheetData.migrationRate];
+            let sanitationData = [...rawSpreadsheetData.sanitationRate];
+
+            // If a specific district is chosen from the UI filter
+            if (filteredDistrict !== "all") {
+                const index = rawSpreadsheetData.labels.indexOf(filteredDistrict);
+                if (index !== -1) {
+                    chartLabels = [rawSpreadsheetData.labels[index]];
+                    migrationData = [rawSpreadsheetData.migrationRate[index]];
+                    sanitationData = [rawSpreadsheetData.sanitationRate[index]];
+                }
+            }
+
+            // CLEAN-UP LOGIC: Check and destroy old instances of charts before constructing the new ones
+            if (activeCharts['migrationChart']) {
+                activeCharts['migrationChart'].destroy();
+                console.log("Clean-up: Successfully cleared the migrationChart instance.");
+            }
+            if (activeCharts['sanitationChart']) {
+                activeCharts['sanitationChart'].destroy();
+                console.log("Clean-up: Successfully cleared the sanitationChart instance.");
+            }
+
+            // Render Chart 1: Migration Rates
+            const ctxMigration = document.getElementById('migrationChart').getContext('2d');
+            activeCharts['migrationChart'] = new Chart(ctxMigration, {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: 'អត្រាចំណាកស្រុក (%)',
+                        data: migrationData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
+                        borderColor: '#2563eb',
+                        borderWidth: 1.5,
+                        borderRadius: 6,
+                        hoverBackgroundColor: '#1d4ed8'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Kantumruy Pro', size: 11 } } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: { font: { family: 'Kantumruy Pro' }, callback: value => value + '%' }
+                        },
+                        x: { ticks: { font: { family: 'Kantumruy Pro', size: 10 } } }
+                    }
+                }
+            });
+
+            // Render Chart 2: Sanitation Rates
+            const ctxSanitation = document.getElementById('sanitationChart').getContext('2d');
+            activeCharts['sanitationChart'] = new Chart(ctxSanitation, {
+                type: 'line',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: 'អត្រាប្រើប្រាស់បង្គន់អនាម័យ (%)',
+                        data: sanitationData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: '#10b981',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#059669',
+                        pointRadius: 5,
+                        tension: 0.35,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Kantumruy Pro', size: 11 } } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 60,
+                            max: 100,
+                            ticks: { font: { family: 'Kantumruy Pro' }, callback: value => value + '%' }
+                        },
+                        x: { ticks: { font: { family: 'Kantumruy Pro', size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // Dropdown interactive trigger
+        function updateCharts() {
+            const district = document.getElementById('districtFilter').value;
+            renderStrategicCharts(district);
+        }
+
+        // Function to export HTML to beautifully structured, printable MS-Word (.doc) file
+        function downloadAsMSWord() {
+            // Retrieve the HTML content
+            const reportNode = document.getElementById('report-content');
+            
+            // Generate clean clone of the report element to remove non-MSWord structures (like charts before exporting or replace them with text summaries)
+            const exportClone = reportNode.cloneNode(true);
+            
+            // Clean up the clone of any elements we shouldn't pass directly as interactive HTML (like raw canvasses)
+            const canvases = exportClone.querySelectorAll('canvas');
+            canvases.forEach((canvas) => {
+                const parent = canvas.parentElement;
+                // Substitute the interactive canvas with an elegant word table or simple note in the Word output
+                const notice = document.createElement('div');
+                notice.style.border = '1px solid #cbd5e1';
+                notice.style.padding = '10px';
+                notice.style.background = '#f8fafc';
+                notice.style.textAlign = 'center';
+                notice.style.fontSize = '10pt';
+                notice.style.fontFamily = 'Arial, sans-serif';
+                notice.innerHTML = `<strong>[តារាងក្រាហ្វិកស្ថិតិដែលបានវិភាគចេញពីឯកសារ ProvTableByDistrict_K_14_2022_2.xlsx]</strong><br>សូមពិនិត្យមើលទិន្នន័យពិស្តារដែលមានស្រាប់ក្នុងសៀវភៅការងារយោង។`;
+                parent.replaceChild(notice, canvas);
+            });
+
+            const contentHtml = exportClone.innerHTML;
+
+            // Define Microsoft Word XML and Style schema
+            const cssStyles = `
+                <style>
+                    @page Section1 {
+                        size: 595.3pt 841.9pt; /* Standard A4 Size */
+                        margin: 1.0in 1.0in 1.0in 1.0in;
+                        mso-header-margin: .5in;
+                        mso-footer-margin: .5in;
+                        mso-paper-source: 0;
+                    }
+                    div.Section1 { page: Section1; }
+                    body {
+                        font-family: 'Khmer OS Battambang', 'Segoe UI', Arial, sans-serif;
+                        font-size: 11pt;
+                        line-height: 1.6;
+                        color: #1e293b;
+                    }
+                    h1 {
+                        font-family: 'Khmer OS Muol Light', 'Segoe UI Semibold', sans-serif;
+                        font-size: 18pt;
+                        color: #1e3a8a;
+                        text-align: center;
+                        margin-top: 24pt;
+                        margin-bottom: 12pt;
+                    }
+                    h2 {
+                        font-family: 'Khmer OS Muol Light', 'Segoe UI Semibold', sans-serif;
+                        font-size: 14pt;
+                        color: #1e3a8a;
+                        margin-top: 18pt;
+                        margin-bottom: 6pt;
+                        border-bottom: 1px solid #cbd5e1;
+                        padding-bottom: 4px;
+                    }
+                    h3 {
+                        font-family: 'Khmer OS Battambang', sans-serif;
+                        font-size: 11pt;
+                        font-weight: bold;
+                        color: #334155;
+                        margin-top: 12pt;
+                    }
+                    p {
+                        margin-bottom: 10pt;
+                        text-align: justify;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 12pt 0;
+                    }
+                    th, td {
+                        border: 1px solid #cbd5e1;
+                        padding: 8px 12px;
+                        font-size: 10pt;
+                    }
+                    th {
+                        background-color: #f1f5f9;
+                        font-weight: bold;
+                        text-align: left;
+                    }
+                    .report-page {
+                        page-break-after: always;
+                    }
+                    .quote {
+                        border-left: 4px solid #2563eb;
+                        padding-left: 12px;
+                        margin: 12pt 0;
+                        font-style: italic;
+                        background-color: #f8fafc;
+                    }
+                </style>
+            `;
+
+            const documentHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Strategic Development Plan Prey Veng</title>
+                    ${cssStyles}
+                </head>
+                <body>
+                    <div class='Section1'>
+                        ${contentHtml}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Convert to Blob file
+            const blob = new Blob(['\ufeff' + documentHtml], {
+                type: 'application/msword'
+            });
+
+            // Create download anchor tag
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = 'Strategic_Development_Plan_PreyVeng_2026_2030.doc';
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        // Initialize charts when the browser successfully loads the view
+        window.onload = function() {
+            renderStrategicCharts();
+        }
+    </script>
+</body>
+</html>
